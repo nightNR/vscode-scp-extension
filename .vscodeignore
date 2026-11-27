@@ -1,4 +1,17 @@
+# The package holds dist/, syntaxes/, the language configuration, the icon and the documents.
 .vscode/**
 .vscode-test/**
+.github/**
 .gitignore
-vsc-extension-quickstart.md
+.gitattributes
+CLAUDE.md
+CONTRIBUTING.md
+client/**
+server/**
+tools/**
+test/**
+data/**
+intellij/**
+images/icon.xcf
+package-lock.json
+*.csv

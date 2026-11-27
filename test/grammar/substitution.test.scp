@@ -1,0 +1,31 @@
+// SYNTAX TEST "source.scp" "substitutions"
+
+[FUNCTION f_test]
+   TAG.total_<ARGN1>+=<EVAL <SRC.STR>> // note
+// ^^^ storage.type.scp
+//            ^^^^^ storage.type.scp
+//                  ^^ keyword.operator.assignment.scp - meta.substitution
+//                           ^^^ entity.name.class.scp
+//                               ^^^ support.variable.property.scp
+//                                     ^^^^^^^ comment.line.double-slash.scp - meta.substitution
+   IF (<EVAL <SRC.STR>> >= 10) && !<FLAGS&statf_war>
+//                      ^^ keyword.operator.scp - meta.substitution
+//                             ^^ keyword.operator.scp - meta.substitution
+//                                       ^ keyword.operator.scp
+//                                        ^^^^^^^^^ constant.language.scp
+   REF15.NAME=<REF15.UID>
+// ^^^^^ entity.name.class.scp
+//       ^^^^ support.variable.property.scp
+//             ^^^^^ entity.name.class.scp
+//                   ^^^ - entity.name.class.scp
+//                       ^ - meta.substitution
+   RETURN <EVAL <ARGN> << 2>
+//                     ^^ keyword.operator.scp
+//                         ^ punctuation.section.substitution.end.scp
+   RETURN <QVAL (<ARGN> > 5) ? 1 : 0>
+//                      ^ keyword.operator.scp - punctuation.section.substitution.end
+//                                  ^ punctuation.section.substitution.end.scp
+// An unfinished substitution ends with its line.
+   SYSMESSAGE <SRC.NAME
+   IF 1
+// ^^ keyword.control.conditional.scp - meta.substitution

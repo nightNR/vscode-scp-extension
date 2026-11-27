@@ -1,42 +1,92 @@
-# DOCS:
-#   https://snyk.io/blog/vs-code-extension-building-auto-cicd-with-github-actions/
-#   https://code.visualstudio.com/api/working-with-extensions/continuous-integration#github-actions
-#   https://github.com/dustypomerleau/rust-syntax
+name: CI
 
 on:
   push:
     branches:
-      - "main"
-    paths-ignore:
-      - '.gitignore'
-      - '.gitattributes'
-      - '.vscodeignore'
-      - '**.txt'
-      - '**.md'
-      - '**.rc'
+      - main
   pull_request:
+  schedule:
+    # Weekly: notice new engine keywords even when this repository is quiet.
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     name: Test
     strategy:
+      fail-fast: false
       matrix:
         os: [macos-latest, ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-      - name: Setup Node.js
-        uses: actions/setup-node@v1
-        #with:
-        #  node-version: 10.x
-      #- name: Run headless test (Mocha)
-        #uses: GabrielBB/xvfb-action@v1.0
-        #with:
-        #  run: |
-        #    npm test
-      - name: Validate grammar
-        # Test once the grammar. FIXME: we need SCP code examples!
-        run: |
-          npx vscode-tmgrammar-test@0.0.11 -s source.scp -g syntaxes/scp.tmLanguage.json -t "test/**/*.scp"
-        if: runner.os == 'Linux'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: node --test test/unit/server.test.js
+        env:
+          SCP_SERVER: ${{ github.workspace }}/dist/server.js
+
+  package:
+    name: Package
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: '*.vsix'
+
+  corpus:
+    name: Highlighting and checks on Scripts-X
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Sphereserver/Scripts-X
+          # Pinned: test/corpus-baseline.json was measured on this revision.
+          ref: 663d1c71c8ccf9de22a7498cbcc658e0796b2d02
+          path: Scripts-X
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node tools/measure.js --check Scripts-X
+      # Scripts-X loads cleanly in the engine, so any warning there is a false positive.
+      - run: node tools/diagnose.js --list --max-warnings 0 Scripts-X
+
+  engine-sync:
+    name: Keywords match Source-X
+    # Fails when the engine gains keywords; run "npm run catalog && npm run grammar" to fix.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Sphereserver/Source-X
+          path: Source-X
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/generate-catalog.js --check --source Source-X

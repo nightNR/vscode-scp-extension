@@ -1,0 +1,39 @@
+// SYNTAX TEST "source.scp" "plain text in values"
+
+[ITEMDEF i_test]
+   NAME=#NAMES_OGRE the Ogre of for if
+//      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ meta.text.scp - keyword.control
+   SYSMESSAGE You can not do that if it is on the map
+//            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ meta.text.scp - keyword support
+   SRC.SYSMESSAGE Don't do that
+// ^^^ entity.name.class.scp
+//                ^^^^^^^^^^^^^ meta.text.scp - string.quoted
+   SAY Hello <SRC.NAME>
+//           ^^^^^^^^^^ meta.substitution.scp
+// A string never continues onto the next line.
+   TAG.x="unclosed
+//       ^^^^^^^^^ string.quoted.double.scp
+   IF 1
+// ^^ keyword.control.conditional.scp - string
+
+[BOOK book_test 1]
+You can not do that if <SRC.NAME> is for sale.
+// <------------------ meta.section.text.scp - keyword
+//                     ^^^^^^^^^^ meta.substitution.scp
+
+[NAMES names_test]
+Don
+// <--- meta.section.text.scp
+
+[MENU m_test]
+What would you like to make?
+// <---------------------- meta.text.scp - keyword
+ON=i_gold A pile of gold
+// <-- keyword.control.trigger.scp
+// ^^^^^^^^^^^^^^^^^^^^^ meta.pattern.scp
+   ADDITEM i_gold
+// ^^^^^^^ entity.name.function.scp
+
+[SPEECH spk_test]
+ON=*hello for now*
+// ^^^^^^^^^^^^^^^ meta.pattern.scp - keyword.control
