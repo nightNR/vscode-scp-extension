@@ -1,0 +1,6 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <platform.lsp.serverSupportProvider implementation="org.sphereserver.scp.ScpLspServerSupportProvider"/>
+        <gotoDeclarationHandler implementation="org.sphereserver.scp.ScpGotoDeclarationHandler"/>
+    </extensions>
+</idea-plugin>

@@ -1,0 +1,15 @@
+{
+  "Scripts-X": {
+    "files": 772,
+    "lines": 716826,
+    "leakedLines": 0,
+    "textLines": 62354,
+    "textLinesWithKeywordColor": 0,
+    "triggers": 4910,
+    "triggersHighlighted": 4910,
+    "sections": 44431,
+    "sectionsHighlighted": 44431,
+    "blockKeywords": 25593,
+    "blockKeywordsHighlighted": 25593
+  }
+}

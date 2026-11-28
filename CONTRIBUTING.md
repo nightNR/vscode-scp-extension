@@ -1,35 +1,105 @@
 # Modify and contribute to this extension
 
-## What's in the folder
+## What is in the folder
 
-* This folder contains all of the files necessary for the extension. The structure was built with Yeoman Generator.
-* `package.json` - this is the manifest file in which you declare your language support and define the location of the grammar file that has been copied into your extension.
-* `syntaxes/scp.tmLanguage.json` - this is the Text mate grammar file that is used for tokenization.
-* `language-configuration.json` - this is the language configuration, defining the tokens that are used for comments and brackets.
+| Path | Content |
+|---|---|
+| `tools/generate-catalog.js` | reads the Source-X sources and writes `data/catalog.json` |
+| `tools/build-grammar.js` | writes `syntaxes/scp.tmLanguage.json` from the catalog |
+| `server/src/` | language server; only `server.js` knows about LSP |
+| `client/extension.js` | VS Code client |
+| `language-configuration.json` | comments and brackets |
+| `intellij/` | plugin for IntelliJ-based IDEs, see its [README](intellij/README.md) |
+| `test/` | grammar assertions and unit tests |
 
-## TextMate grammar file
+`data/catalog.json` and `syntaxes/scp.tmLanguage.json` are generated and committed.
+Never edit them by hand.
 
-* Test your regular expressions with <https://rubular.com/>
-* Some documentation:
-  * <https://code.visualstudio.com/api/language-extensions/syntax-highlight-guide>
-  * <https://macromates.com/manual/en/language_grammars>
-  * <https://macromates.com/manual/en/regular_expressions>
-  * <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Cheatsheet>
-* Development notes for `scp.tmLanguage.json`:
-  * The innermost TextMate scope (`name` field) determines the syntax highlight color.
-  * Parent scopes are used to better define the meaning and purpose of the grammar rule, since we might be forced to use unfitting common scopes in order to have the desired colors, with compatibility with existing themes.
+## Get started
 
-## Get up and running straight away
+Node.js 22 is what CI uses.
 
-* Make sure the language configuration settings in `language-configuration.json` are accurate.
-* Press `F5` to open a new window with your extension loaded.
-* Create a new file with a file name suffix matching your language.
+```powershell
+npm ci
+```
 
-## Make changes
+```powershell
+npm run build
+```
 
-* You can relaunch the extension from the debug toolbar after making changes to the files listed above.
-* You can also reload (`Ctrl+R` or `Cmd+R` on Mac) the VS Code window with your extension to load your changes.
+```powershell
+npm test
+```
 
-## Build your package
+To try the extension, open a window that loads it from this folder:
 
-* <https://code.visualstudio.com/api/working-with-extensions/publishing-extension#vsce>
+```powershell
+code --extensionDevelopmentPath="$PWD"
+```
+
+Build again and run *Developer: Reload Window* there after a change.
+
+## Change the grammar
+
+1. Edit `tools/build-grammar.js`.
+2. `npm run grammar`
+3. Add or adjust assertions in `test/grammar/`, then `npm test`. A line of an assertion may
+   hold only one ` - `; list several excluded scopes after it, separated by spaces.
+4. Compare the quality on a real script pack. No number may get worse than in
+   `test/corpus-baseline.json`, which was recorded on the
+   [Scripts-X](https://github.com/Sphereserver/Scripts-X) revision that CI checks out:
+
+   ```powershell
+   npm run measure -- --check ..\Scripts-X
+   ```
+
+`node tools/inspect.js <file.scp>` prints the scopes of every token and helps to see why a
+line is coloured as it is.
+
+Some documentation:
+
+- <https://code.visualstudio.com/api/language-extensions/syntax-highlight-guide>
+- <https://macromates.com/manual/en/language_grammars>
+- <https://github.com/kkos/oniguruma/blob/master/doc/RE> (the regular expression flavour)
+
+## Update the keyword catalog
+
+Needs a Source-X checkout next to this repository, or `SOURCE_X` / `--source` pointing to one.
+
+```powershell
+npm run catalog
+```
+
+```powershell
+npm run grammar
+```
+
+A scheduled CI job reports when the catalog no longer matches Source-X.
+
+## Diagnostics
+
+A check must not report anything wrong on Scripts-X. List what the server would report:
+
+```powershell
+npm run diagnose -- --list ..\Scripts-X
+```
+
+## Build the packages
+
+```powershell
+npm run package
+```
+
+```powershell
+node intellij/build.js
+```
+
+## Release
+
+Push a tag `vX.Y.Z` that matches the version in `package.json`. The
+[release workflow](.github/workflows/release.yml) builds both packages and attaches them to a new
+GitHub release. It also builds them, without a release, on pull requests that change the plugin,
+`package.json` or the workflow, and when started by hand from the Actions tab.
+
+Publishing to the Marketplace is not automated:
+<https://code.visualstudio.com/api/working-with-extensions/publishing-extension>

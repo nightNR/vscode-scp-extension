@@ -1,0 +1,27 @@
+// SYNTAX TEST "source.scp" "comments"
+
+   // a whole line comment
+// ^^^^^^^^^^^^^^^^^^^^^^^ comment.line.double-slash.scp
+
+   COLOR=0480 // trailing comment
+// ^^^^^ support.variable.property.scp
+//            ^^^^^^^^^^^^^^^^^^^ comment.line.double-slash.scp
+
+// "/*" does not open a comment: the engine has no block comments.
+   SERV.LOG path scripts/*.scp
+   IF 1
+// ^^ keyword.control.conditional.scp - comment
+
+// "//" after ":" belongs to a URL.
+   SRC.WEBLINK http://spherecommunity.net // open the site
+//             ^^^^^^^^^^^^^^^^^^^^^^^^^^ meta.text.scp - comment
+//                                        ^^^^^^^^^^^^^^^^ comment.line.double-slash.scp
+
+[COMMENT removed]
+// <~------- support.class.section.definition.scp
+   IF 1
+// ^^^^ comment.block.documentation.scp - keyword
+
+[ITEMDEF i_after_comment]
+// ^^^^^ support.class.section.definition.scp
+//       ^^^^^^^^^^^^^^^ entity.name.section.scp - comment

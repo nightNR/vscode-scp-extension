@@ -1,9 +1,9 @@
 {
   "name": "scp-spherex",
   "displayName": "SphereScript for SphereServer-X",
-  "description": "Syntax highlighting for SphereServer-X script files (scp)",
+  "description": "Syntax highlighting, navigation, completion and checks for SphereServer-X script files (scp)",
   "publisher": "sphereserver-uo",
-  "version": "1.0.2",
+  "version": "2.0.0",
   "license": "MIT",
   "icon": "images/icon.png",
   "repository": {
@@ -11,11 +11,24 @@
     "url": "git://github.com/Sphereserver/vscode-scp-extension.git"
   },
   "engines": {
-    "vscode": "^1.80.0"
+    "vscode": "^1.91.0"
   },
   "categories": [
     "Programming Languages"
   ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "node tools/build.js",
+    "catalog": "node tools/generate-catalog.js",
+    "grammar": "node tools/build-grammar.js",
+    "measure": "node tools/measure.js",
+    "diagnose": "node tools/diagnose.js",
+    "test": "npm run test:unit && npm run test:grammar && node tools/build-grammar.js --check",
+    "test:unit": "node --test \"test/unit/*.test.js\"",
+    "test:grammar": "vscode-tmgrammar-test -g syntaxes/scp.tmLanguage.json \"test/grammar/*.test.scp\"",
+    "package": "vsce package",
+    "vscode:prepublish": "npm run build"
+  },
   "contributes": {
     "languages": [
       {
@@ -40,7 +53,13 @@
     ]
   },
   "devDependencies": {
-    "vscode-tmgrammar-test": "^0.1.1",
-    "@vscode/vsce": "^1.103.1"
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "vscode-languageclient": "11.0.1",
+    "vscode-languageserver": "11.0.1",
+    "vscode-languageserver-textdocument": "1.0.16",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.3.2",
+    "vscode-tmgrammar-test": "0.1.3"
   }
 }

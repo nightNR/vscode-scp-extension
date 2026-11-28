@@ -1,0 +1,49 @@
+// SYNTAX TEST "source.scp" "sections and their bodies"
+
+[CHARDEF c_ogre]
+// <- punctuation.definition.section.begin.scp
+// ^^^^ support.class.section.definition.scp
+//       ^^^^^^ entity.name.section.scp
+   DEFNAME=c_ogre
+// ^^^^^^^ support.variable.property.scp
+   CAN=mt_walk|mt_usehands
+//     ^^^^^^^ constant.language.scp
+   STR={166, 195}
+//      ^^^ constant.numeric.scp
+
+[DEFMESSAGE greetings]
+// ^^^^^^^ support.class.section.definition.scp
+
+[NOSUCHSECTION x]
+// ^^^^^^^^^^ entity.name.section.unknown.scp
+
+[DEFNAME colors]
+   colors_a  { 0480 1 0481 1 }
+// ^^^^^^^^ variable.other.constant.scp
+//             ^^^^ constant.numeric.scp
+
+[DIALOG d_test]
+50,50
+// <-- constant.numeric.scp
+   resizepic 0 0 5054 100 100
+// ^^^^^^^^^ support.function.gump.scp
+//               ^^^^ constant.numeric.scp
+   dtext 10 10 0 You can not
+// ^^^^^ support.function.gump.scp
+//               ^^^^^^^^^^^ - keyword
+
+[DIALOG d_test TEXT]
+You can not do that if <SRC.NAME>
+// <------------------ meta.section.text.scp - keyword
+
+[DIALOG d_test BUTTON]
+ON=1
+// <-- keyword.control.trigger.scp
+// ^ constant.numeric.scp
+   IF 1
+// ^^ keyword.control.conditional.scp - meta.section.text
+
+[DIALOG d_buttons BUTTON]
+ONBUTTON=1,6
+// <-------- keyword.control.trigger.scp
+//       ^ constant.numeric.scp

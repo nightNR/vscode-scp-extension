@@ -1,31 +1,33 @@
 {
     "comments": {
-        // symbol used for single line comment. Remove this entry if your language does not support line comments
-        "lineComment": "\/\/",
-        // symbols used for start and end a block comment. Remove this entry if your language does not support block comments
-        "blockComment": [ "\/*", "\\/" ]
+        // The engine has line comments only; there is no block comment.
+        "lineComment": "//"
     },
-    // symbols used as brackets
     "brackets": [
         ["<", ">"],
-        ["(", ")"]
+        ["(", ")"],
+        ["{", "}"],
+        ["[", "]"]
     ],
-    // symbols that are auto closed when typing
+    // "<" and ">" are also comparison operators, so they take no bracket colours.
+    "colorizedBracketPairs": [
+        ["(", ")"],
+        ["{", "}"],
+        ["[", "]"]
+    ],
+    // No "'" pair: apostrophes are common in item names and messages and never open a string.
     "autoClosingPairs": [
         ["<", ">"],
         ["{", "}"],
         ["[", "]"],
         ["(", ")"],
-        ["\"", "\""],
-        ["'", "'"]
+        ["\"", "\""]
     ],
-    // symbols that can be used to surround a selection
     "surroundingPairs": [
         ["<", ">"],
         ["{", "}"],
         ["[", "]"],
         ["(", ")"],
-        ["\"", "\""],
-        ["'", "'"]
+        ["\"", "\""]
     ]
 }

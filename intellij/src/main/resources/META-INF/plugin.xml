@@ -1,0 +1,39 @@
+<idea-plugin>
+    <id>org.sphereserver.scp</id>
+    <name>SphereScript for SphereServer-X</name>
+    <version>@VERSION@</version>
+    <vendor url="https://github.com/Sphereserver">SphereServer</vendor>
+    <description><![CDATA[
+        <p>Editor support for SphereServer-X script files (<code>.scp</code>).</p>
+        <ul>
+          <li>Syntax highlighting that follows the parsing rules of the engine.</li>
+          <li>In IDEs with LSP support: structure, go to declaration, completion, documentation,
+              block balance checks and unknown trigger notes. Needs Node.js 18 or newer on PATH.</li>
+        </ul>
+    ]]></description>
+
+    <idea-version since-build="261"/>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.jetbrains.plugins.textmate</depends>
+    <!-- Highlighting works without it; the language server is started only where it exists. -->
+    <depends optional="true" config-file="scp-lsp.xml">com.intellij.modules.lsp</depends>
+
+    <!-- Makes the classes of these modules visible to this plugin. -->
+    <dependencies>
+        <module name="intellij.textmate"/>
+        <module name="intellij.spellchecker"/>
+    </dependencies>
+
+    <!-- Keeps "Go to Declaration" in scripts away from the backend of CLion Nova and Rider. -->
+    <content>
+        <module name="org.sphereserver.scp.rdclient"/>
+    </content>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <textmate.bundleProvider implementation="org.sphereserver.scp.ScpBundleProvider"/>
+        <!-- Must come before the strategy of the TextMate plugin, which checks whole files. -->
+        <spellchecker.support language="textmate" order="first"
+                              implementationClass="org.sphereserver.scp.ScpSpellcheckingStrategy"/>
+    </extensions>
+</idea-plugin>

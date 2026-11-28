@@ -1,0 +1,37 @@
+// SYNTAX TEST "source.scp" "control flow and triggers"
+
+[ITEMDEF i_test]
+ON=@Create
+// <-- keyword.control.trigger.scp
+// ^^^^^^^ entity.name.function.trigger.scp
+ON=@MyCustomTrigger
+// ^^^^^^^^^^^^^^^^ entity.name.function.trigger.custom.scp
+   IF (<SRC.STR> > 10)
+// ^^ keyword.control.conditional.scp
+//               ^ keyword.operator.scp - punctuation.section.substitution
+   ELSEIF (<SRC.DEX> < 5)
+// ^^^^^^ keyword.control.conditional.scp
+//                   ^ keyword.operator.scp - meta.substitution
+   ELIF 1
+// ^^^^ keyword.control.conditional.scp
+   ENDIF
+// ^^^^^ keyword.control.conditional.scp
+   FOR 1 10
+// ^^^ keyword.control.flow.scp
+   ENDFOR
+// ^^^^^^ keyword.control.flow.scp
+   FORCHARS 5
+// ^^^^^^^^ keyword.control.flow.scp
+   END
+// ^^^ keyword.control.flow.scp
+   DORAND 2
+// ^^^^^^ keyword.control.flow.scp
+   ENDDO
+// ^^^^^ keyword.control.flow.scp
+   RETURN 1
+// ^^^^^^ keyword.control.flow.scp
+//        ^ constant.numeric.scp
+   TRYSRC <UID> SYSMESSAGE if you can
+// ^^^^^^ keyword.control.parser.scp
+//              ^^^^^^^^^^ entity.name.function.scp
+//                         ^^^^^^^^^^ meta.text.scp - keyword

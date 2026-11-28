@@ -1,0 +1,12 @@
+<!-- Loaded only by IDEs that have the rd client, such as CLion Nova and Rider. -->
+<idea-plugin>
+    <dependencies>
+        <module name="intellij.rd.client"/>
+    </dependencies>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- The first customization that accepts wins; this one accepts scripts only. -->
+        <rdclient.actionCustomization backend="R#" order="first" actionId="GotoDeclaration"
+                                      implementationClass="org.sphereserver.scp.rdclient.ScpGotoDeclarationCustomization"/>
+    </extensions>
+</idea-plugin>
