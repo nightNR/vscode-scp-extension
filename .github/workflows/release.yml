@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  # Build both packages without publishing, so that a broken release shows up before the tag.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - intellij/**
+      - package.json
+  # A run by hand builds the packages; it publishes only when started on a tag.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vsix:
+    name: VS Code extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tag matches the package version
+        if: github.ref_type == 'tag'
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json, which needs $expected"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: '*.vsix'
+          if-no-files-found: error
+
+  intellij:
+    name: IntelliJ plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The plugin is compiled with the compiler and libraries of an IDE. Keep it on the oldest
+      # supported build (since-build in plugin.xml). Update the URL and the checksum together.
+      IDE_URL: https://download.jetbrains.com/rider/JetBrains.Rider-2026.1.3.tar.gz
+      IDE_SHA256: 7f43eb95dffc33b5413d81d0c11441fd6ce04db4c2a6a2ceb7e0ddf5f6879136
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download the parts of the IDE the build needs
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o "$RUNNER_TEMP/ide.tar.gz" "$IDE_URL"
+          echo "$IDE_SHA256  $RUNNER_TEMP/ide.tar.gz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/ide"
+          tar -xzf "$RUNNER_TEMP/ide.tar.gz" -C "$RUNNER_TEMP/ide" --strip-components=1 \
+            --wildcards --no-wildcards-match-slash \
+            '*/build.txt' '*/lib' '*/jbr' '*/plugins/textmate-plugin'
+          rm "$RUNNER_TEMP/ide.tar.gz"
+      - run: node intellij/build.js --ide "$RUNNER_TEMP/ide"
+      - name: The plugin holds all its parts
+        run: |
+          zip=$(echo intellij/dist/scp-intellij-*.zip)
+          for entry in lib/scp.jar lib/modules/org.sphereserver.scp.rdclient.jar server/server.js; do
+            unzip -l "$zip" "scp-intellij/$entry"
+          done
+          unzip -p "$zip" scp-intellij/lib/scp.jar > "$RUNNER_TEMP/scp.jar"
+          unzip -l "$RUNNER_TEMP/scp.jar" org/sphereserver/scp/ScpGotoDeclarationHandler.class
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intellij-plugin
+          path: intellij/dist/scp-intellij-*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    if: github.ref_type == 'tag'
+    needs: [vsix, intellij]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Create the release with both packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" packages/* --verify-tag --generate-notes

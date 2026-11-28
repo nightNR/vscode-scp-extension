@@ -94,4 +94,12 @@ npm run package
 node intellij/build.js
 ```
 
-Publishing: <https://code.visualstudio.com/api/working-with-extensions/publishing-extension>
+## Release
+
+Push a tag `vX.Y.Z` that matches the version in `package.json`. The
+[release workflow](.github/workflows/release.yml) builds both packages and attaches them to a new
+GitHub release. It also builds them, without a release, on pull requests that change the plugin,
+`package.json` or the workflow, and when started by hand from the Actions tab.
+
+Publishing to the Marketplace is not automated:
+<https://code.visualstudio.com/api/working-with-extensions/publishing-extension>
